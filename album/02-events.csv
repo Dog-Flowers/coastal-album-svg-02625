@@ -1,0 +1,13 @@
+mode,event,file,file_size_bytes,offset_bytes,completed_files,total_read_bytes
+normal,finish,1,1000000,1000000,1,1000000
+normal,finish,2,2000000,2000000,2,3000000
+normal,finish,3,7000000,7000000,3,10000000
+fault,finish,1,1000000,1000000,1,1000000
+fault,finish,2,2000000,2000000,2,3000000
+fault,interrupt,3,7000000,4000000,2,7000000
+fault,retry_duplicate,3,7000000,4000000,2,7000000
+fault,finish,3,7000000,7000000,3,10000000
+unknown,finish,1,1000000,1000000,1,1000000
+unknown,finish,2,2000000,2000000,2,3000000
+unknown,read,3,,4000000,2,7000000
+unknown,finish,3,7000000,7000000,3,10000000

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>帧间 · 海岸相册</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--orange:#ffad63;--muted:#b1b9c6;--line:#333a43}
+body{margin:0;background:radial-gradient(ellipse at 50% 23%,#202b35,transparent 64%),#101419;color:#f7f5ed;font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+body,button{font-variant-numeric:tabular-nums}button{font:inherit;cursor:pointer;color:inherit;border:1px solid transparent;background:transparent;border-radius:9px;padding:9px 15px}
+button:focus-visible{outline:3px solid #96e5ea;outline-offset:3px}button:hover{background:#37414b}
+button:disabled{cursor:default;opacity:.4;background:transparent}
+main{min-height:100vh;max-width:1160px;padding:0 34px 26px;margin:auto}
+header,.row,.tags,.actions,nav,footer,.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:21px 0;border-bottom:1px solid var(--line)}
+.brand{gap:11px;font-weight:750;letter-spacing:2px;font-size:20px}
+.brand b{font-size:13px;letter-spacing:3px;color:var(--muted);font-family:monospace}
+.muted,small,footer{color:var(--muted);font-size:14px}
+.led{display:inline-block;width:7px;height:7px;border-radius:50%;background:#8adbba;margin-right:8px}
+h1{margin:0;font-size:clamp(30px,3.2vw,42px);line-height:1.3;letter-spacing:1px}
+p{margin:5px 0 0}
+.intro{margin:29px 0 23px;align-items:flex-end}
+nav{background:#0e1217;border:1px solid var(--line);border-radius:13px;padding:4px;gap:2px}
+nav button{font-size:14px;font-weight:600;color:var(--muted);padding:8px 16px}
+nav [aria-pressed=true]{background:#303944;color:white;box-shadow:inset 0 0 0 1px #46515f}
+#photos{display:grid;gap:18px;grid-template-columns:repeat(3,minmax(0,1fr))}
+article{background:#f2efe5;color:#17232c;padding:10px;border-radius:5px;box-shadow:0 10px 24px #0003;min-width:0;position:relative}
+article svg{display:block;width:100%;height:auto;background:#243440}
+article .tags{padding:12px 5px 3px;line-height:1.4}
+.tags b{font-size:17px}.tags small{color:#465058}
+.slot{color:#525c60;font:13px monospace;padding-right:7px}
+.quality{position:absolute;right:18px;top:18px;background:#0c151dde;color:#fffbef;font:600 13px/1.5 system-ui;padding:3px 10px;border-radius:30px}
+article[data-stage=done] .quality{background:#0a544c}
+article[data-stage=loading] .quality{background:#944415}
+.panel{background:#191f26;border:1px solid #37404a;border-radius:16px;margin-top:24px;padding:23px 27px 20px}
+.data{display:flex;align-items:center;gap:18px}.data strong{font:600 46px/1.16 system-ui;letter-spacing:-2px;color:var(--orange)}
+#status{font-size:18px;font-weight:650}#size{display:block;color:var(--muted);font-size:15px;margin-top:2px}
+.actions{justify-content:flex-start;gap:9px}
+#start{background:var(--orange);color:#241707;font-weight:bold;min-width:124px}
+#start:hover{background:#ffbf88}#cancel{border-color:#49515c;min-width:74px}
+#meter{background:#38414b;overflow:hidden;height:9px;border-radius:8px;position:relative;margin:21px 0 12px}
+#bar{height:100%;width:0;background:linear-gradient(90deg,#e77a40,#ffbb70);border-radius:8px}
+.pulse #bar{animation:slide 1.6s ease-in-out infinite alternate}
+@keyframes slide{from{transform:translateX(-75%)}to{transform:translateX(260%)}}
+.still #bar{animation-play-state:paused}
+footer{margin-top:18px;align-items:baseline}footer span{white-space:nowrap}
+.meter-label{font-size:14px;color:#d3d8de}.meter-label b{font:600 16px system-ui;color:white}
+@media(max-width:870px){
+ .intro{align-items:stretch;flex-direction:column;gap:17px}nav button{flex:1;padding-inline:5px}
+ #photos{gap:10px}article{padding:6px}article .tags{display:block;padding:6px 2px 2px}.tags small{display:block}
+ .quality{right:11px;top:11px}main{padding-inline:20px}
+}
+@media(max-width:660px){
+ main{padding:0 15px 21px}header{padding:13px 0}.brand{font-size:18px;gap:7px}.brand b{display:none}
+ .intro{margin:17px 0 15px;gap:13px}nav button{padding:7px 2px;font-size:14px}
+ #photos{grid-template-columns:1fr;gap:8px}
+ article{display:flex;align-items:center;gap:10px;padding:5px}article svg{width:27%}
+ article .tags{padding:0}.tags b{font-size:16px}.slot{display:none}.tags small{font-size:13px}
+ .quality{top:50%;transform:translateY(-50%);right:9px;padding:3px 8px}
+ .panel{margin-top:14px;padding:16px}.controls{display:block}.actions{margin-top:15px}
+ .data{gap:14px}.data strong{font-size:36px}#size{font-size:14px}#status{font-size:16px}
+ .actions button{flex:1;padding-block:9px}#meter{margin-top:17px}
+ footer{display:block;font-size:13px;margin-top:12px}footer span{display:none}
+}
+@media(prefers-reduced-motion:reduce){.pulse #bar{animation:none;background:repeating-linear-gradient(110deg,#efac69 0 5px,#66432c 5px 10px)}.scan{display:none}}
+</style>
+<main>
+ <header>
+  <div class="brand"><svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ffad63"/><path fill="#272327" d="M6 8h19l-7 7H6zm0 10h11l-6 6H6zm15 0h5v6H15z"/></svg>帧间<b>FRAME LAB</b></div>
+  <small><i class="led"></i>离线演示</small>
+ </header>
+ <div class="row intro">
+  <div><h1>海岸相册</h1><p class="muted">逐张显影，按已读字节计算导入进度。</p></div>
+  <nav aria-label="导入模式"><button id="normal">正常导入</button><button id="fault">断点重演</button><button id="unknown">总量未知</button></nav>
+ </div>
+ <div id="photos"></div>
+ <section class="panel" aria-label="导入控制">
+  <div class="row controls">
+   <div class="data"><strong id="percent"></strong><div><div id="status" role="status"></div><span id="size"></span></div></div>
+   <div class="actions"><button id="start"></button><button id="cancel">取消</button></div>
+  </div>
+  <div id="meter" role="progressbar" aria-label="按字节计算的总进度" aria-valuemin="0" aria-valuemax="100"><div id="bar"></div></div>
+  <div class="row meter-label"><span>已完成 <b id="count"></b> 张</span><span id="current"></span></div>
+ </section>
+ <footer><div id="hint"></div><span>模拟相纸 · 无需相册权限</span></footer>
+</main>
+<script src="scenes.js"></script>
+<script src="import.js"></script>
+</html>
